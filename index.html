@@ -66,7 +66,7 @@
         <h1>潮訊 <span>Morse Type</span></h1>
         <p class="lede">One current for Morse. English spells itself; Jyutping surfaces Traditional Chinese. A tone number keeps only Cantonese.</p>
       </div>
-      <button id="voice" class="lantern" type="button" aria-pressed="false">
+      <button id="voice" class="lantern" type="button" title="朗讀整段文稿 Read the whole message aloud">
         <svg viewBox="0 0 64 48" aria-hidden="true">
           <path d="M8 28c8 2 14-8 22-6 6 2 8 8 14 8 6 0 10-6 14-4" fill="none" stroke="currentColor" stroke-width="2" />
           <path d="M46 18c6-8 14-6 14-6-4 6-4 10-2 14 2 2 6 2 8 0-6 6-14 4-18 0-2-4-4-6-2-8z" fill="currentColor" />
@@ -87,6 +87,22 @@
         </div>
       </div>
       <textarea id="out" spellcheck="false" placeholder="確認的字會浮上來。Confirmed words gather here."></textarea>
+      <div class="voices">
+        <label class="switch" title="Speak each word or character right after you confirm it">
+          <input type="checkbox" id="auto" />
+          <span class="track"><i></i></span>
+          <span>邊確認邊讀 <small>Read as I confirm</small></span>
+        </label>
+        <label class="pick">
+          <span>English 語音</span>
+          <select id="voice-en"></select>
+        </label>
+        <label class="pick">
+          <span>廣東話 語音</span>
+          <select id="voice-yue"></select>
+        </label>
+      </div>
+      <p id="voice-note" class="voice-note" hidden></p>
     </section>
 
     <section class="composer" aria-label="Morse composer">

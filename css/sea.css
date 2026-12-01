@@ -187,14 +187,64 @@ h1 span {
 .lantern svg { width: 64px; height: 48px; }
 .lantern .lure { fill: #45645d; }
 .lantern small { color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; font-size: 10px; }
-.lantern[aria-pressed="true"] {
+.lantern:hover { border-color: rgba(255, 214, 120, 0.5); }
+.lantern.speaking {
   border-color: rgba(255, 214, 120, 0.7);
   box-shadow: 0 0 24px rgba(255, 196, 90, 0.25);
 }
-.lantern[aria-pressed="true"] .lure {
+.lantern.speaking .lure {
   fill: #ffd36a;
   filter: drop-shadow(0 0 6px #ffd36a);
+  animation: pulse 0.9s ease-in-out infinite;
 }
+@keyframes pulse { 50% { opacity: 0.35; } }
+
+.voices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.switch { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch small, .pick span { color: var(--muted); font-size: 12px; }
+.track {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(4, 20, 26, 0.55);
+  transition: 160ms ease;
+}
+.track i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #a8e8dc);
+  transition: 160ms ease;
+}
+.switch input:checked + .track { background: rgba(70, 200, 170, 0.55); border-color: var(--glow); }
+.switch input:checked + .track i { left: 21px; }
+.switch input:focus-visible + .track { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pick { display: flex; align-items: center; gap: 8px; }
+.pick select {
+  max-width: 260px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #06222b;
+  color: var(--ink);
+  font-size: 13px;
+}
+.voice-note { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--gold); }
 
 .slate, .composer, .chart {
   border: 1px solid var(--line);

@@ -51,7 +51,7 @@ function load() {
     state.voice = localStorage.getItem("tidekey-voice") === "1";
     out.value = localStorage.getItem("tidekey-text") || "";
   } catch (_) { /* private mode */ }
-  voiceBtn.setAttribute("aria-pressed", state.voice ? "true" : "false");
+  autoBox.checked = state.voice;
 }
 
 function glyphs(code) {
@@ -162,27 +162,130 @@ function commit(item) {
   state.toneLock = false;
   state.index = 0;
   saveText();
-  speak(item.text, item.kind);
+  if (state.voice) speak(item.text);
   render();
 }
 
-function speak(text, kind) {
-  if (!state.voice || !text || !window.speechSynthesis) return;
-  const say = () => {
-    const utter = new SpeechSynthesisUtterance(text);
-    const cantonese = kind === "zh";
-    utter.lang = cantonese ? "zh-HK" : "en-US";
-    utter.rate = cantonese ? 0.92 : 1;
-    const voices = speechSynthesis.getVoices();
-    const voice = voices.find((item) => cantonese
-      ? /zh-HK|yue|cantonese|hong kong/i.test(item.lang + " " + item.name)
-      : /^en/i.test(item.lang));
-    if (voice) utter.voice = voice;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(utter);
+const tts = window.speechSynthesis;
+const isCantonese = (voice) => /zh[-_]?HK|yue|cantonese|hong\s?kong|粵|粤|香港/i.test(voice.lang + " " + voice.name);
+const isChinese = (voice) => /^(zh|yue|cmn)/i.test(voice.lang) || /chinese|中文|國語|普通話/i.test(voice.name);
+const isEnglish = (voice) => /^en/i.test(voice.lang);
+const enSelect = document.querySelector("#voice-en");
+const yueSelect = document.querySelector("#voice-yue");
+const autoBox = document.querySelector("#auto");
+const voiceNote = document.querySelector("#voice-note");
+const PICK_KEY = { en: "morsetype-voice-en", yue: "morsetype-voice-yue" };
+
+function fillSelect(select, groups, saved) {
+  select.replaceChildren();
+  const auto = new Option("自動 Auto", "");
+  select.append(auto);
+  for (const [label, list] of groups) {
+    if (!list.length) continue;
+    const group = document.createElement("optgroup");
+    group.label = label;
+    for (const voice of list) {
+      group.append(new Option(voice.name + " · " + voice.lang, voice.voiceURI));
+    }
+    select.append(group);
+  }
+  select.value = [...select.options].some((option) => option.value === saved) ? saved : "";
+}
+
+function readSaved(key) {
+  try { return localStorage.getItem(key) || ""; } catch (_) { return ""; }
+}
+
+function loadVoices() {
+  if (!tts) return;
+  const all = tts.getVoices();
+  const english = all.filter(isEnglish);
+  const cantonese = all.filter(isCantonese);
+  const otherChinese = all.filter((voice) => isChinese(voice) && !isCantonese(voice));
+  fillSelect(enSelect, [["English", english]], readSaved(PICK_KEY.en));
+  fillSelect(yueSelect, [
+    ["廣東話 Cantonese", cantonese],
+    ["其他中文 Other Chinese (Mandarin, may mispronounce)", otherChinese]
+  ], readSaved(PICK_KEY.yue));
+  if (!all.length) return;
+  if (!cantonese.length) {
+    voiceNote.hidden = false;
+    voiceNote.textContent = "這部電腦沒有廣東話語音，中文會用其他中文語音讀出（讀音可能偏普通話）。"
+      + " No Cantonese voice is installed on this device. Add one in your system's speech settings (e.g. Chinese (Hong Kong)), then reload.";
+  } else {
+    voiceNote.hidden = true;
+  }
+}
+
+function pickVoice(kind) {
+  const all = tts.getVoices();
+  const saved = (kind === "zh" ? yueSelect : enSelect).value;
+  if (saved) {
+    const chosen = all.find((voice) => voice.voiceURI === saved);
+    if (chosen) return chosen;
+  }
+  if (kind === "zh") {
+    return all.find((voice) => isCantonese(voice) && /zh[-_]?HK/i.test(voice.lang))
+      || all.find(isCantonese)
+      || all.find(isChinese)
+      || null;
+  }
+  return all.find((voice) => /^en[-_]US/i.test(voice.lang)) || all.find(isEnglish) || null;
+}
+
+function chunks(text, limit) {
+  const pieces = text.match(/[^。！？!?.\n，,；;]+[。！？!?.\n，,；;]*/g) || [text];
+  const out = [];
+  let line = "";
+  for (const piece of pieces) {
+    if (line && (line + piece).length > limit) {
+      out.push(line);
+      line = "";
+    }
+    line += piece;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+function stopSpeaking() {
+  if (!tts) return;
+  tts.cancel();
+  voiceBtn.classList.remove("speaking");
+}
+
+function speak(text) {
+  if (!tts || !text || !text.trim()) return false;
+  const runs = text.match(/[\p{Script=Han}]+|[^\p{Script=Han}]+/gu) || [];
+  const parts = [];
+  for (const run of runs) {
+    const kind = /\p{Script=Han}/u.test(run) ? "zh" : "en";
+    if (kind === "en" && !/[\p{L}\p{N}]/u.test(run)) continue;
+    for (const piece of chunks(run, 160)) parts.push({ text: piece, kind });
+  }
+  if (!parts.length) return false;
+  tts.cancel();
+  let left = parts.length;
+  const done = () => {
+    left -= 1;
+    if (left <= 0) voiceBtn.classList.remove("speaking");
   };
-  if (speechSynthesis.getVoices().length) say();
-  else speechSynthesis.addEventListener("voiceschanged", say, { once: true });
+  voiceBtn.classList.add("speaking");
+  for (const part of parts) {
+    const utter = new SpeechSynthesisUtterance(part.text);
+    const voice = pickVoice(part.kind);
+    if (voice) {
+      utter.voice = voice;
+      utter.lang = voice.lang;
+    } else {
+      utter.lang = part.kind === "zh" ? "zh-HK" : "en-US";
+    }
+    utter.rate = part.kind === "zh" ? 0.92 : 1;
+    utter.onend = done;
+    utter.onerror = done;
+    tts.speak(utter);
+  }
+  return true;
 }
 
 function suggestion() {
@@ -436,11 +539,34 @@ tonesEl.addEventListener("click", (event) => {
   render();
 });
 voiceBtn.addEventListener("click", () => {
-  state.voice = !state.voice;
-  voiceBtn.setAttribute("aria-pressed", state.voice ? "true" : "false");
-  try { localStorage.setItem("tidekey-voice", state.voice ? "1" : "0"); } catch (_) {}
-  if (!state.voice && window.speechSynthesis) speechSynthesis.cancel();
+  if (!tts) {
+    showToast("這個瀏覽器不支援朗讀  Speech not supported");
+    return;
+  }
+  if (voiceBtn.classList.contains("speaking")) {
+    stopSpeaking();
+    return;
+  }
+  if (!speak(out.value)) showToast("文稿是空的  Nothing to read");
 });
+autoBox.addEventListener("change", () => {
+  state.voice = autoBox.checked;
+  try { localStorage.setItem("tidekey-voice", state.voice ? "1" : "0"); } catch (_) {}
+  if (!state.voice) stopSpeaking();
+  autoBox.blur();
+});
+for (const [select, key] of [[enSelect, PICK_KEY.en], [yueSelect, PICK_KEY.yue]]) {
+  select.addEventListener("change", () => {
+    try { localStorage.setItem(key, select.value); } catch (_) {}
+    const sample = select === yueSelect ? "你好" : "Hello";
+    speak(sample);
+    select.blur();
+  });
+}
+if (tts) {
+  loadVoices();
+  tts.addEventListener("voiceschanged", loadVoices);
+}
 document.querySelector("#copy").addEventListener("click", copyMessage);
 document.querySelector("#clear").addEventListener("click", () => {
   out.value = "";
