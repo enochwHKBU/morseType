@@ -127,6 +127,17 @@ main {
   margin-bottom: 18px;
 }
 
+.logo {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(200, 255, 240, 0.25);
+  animation: bob 6s ease-in-out infinite;
+}
+.title { flex: 1; }
+.mast { align-items: center; }
+
 .eyebrow, .kicker {
   margin: 0;
   letter-spacing: 0.16em;

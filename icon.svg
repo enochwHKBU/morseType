@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b8a94" />
+      <stop offset="0.55" stop-color="#0a4b5a" />
+      <stop offset="1" stop-color="#04212b" />
+    </linearGradient>
+    <radialGradient id="bub" cx="0.34" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55" />
+      <stop offset="0.45" stop-color="#b8fff0" stop-opacity="0.16" />
+      <stop offset="1" stop-color="#7fe8d6" stop-opacity="0.08" />
+    </radialGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd98a" stop-opacity="0.9" />
+      <stop offset="1" stop-color="#d49a4c" stop-opacity="0.9" />
+    </linearGradient>
+    <clipPath id="tile"><rect width="128" height="128" rx="30" /></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="128" height="128" fill="url(#sea)" />
+    <path d="M18 0 L46 0 L30 128 L2 128 Z" fill="#d6fff4" opacity="0.07" />
+    <path d="M70 0 L92 0 L84 128 L60 128 Z" fill="#d6fff4" opacity="0.05" />
+    <path d="M0 108 C20 100 34 114 56 108 C78 102 94 114 128 106 L128 128 L0 128 Z" fill="url(#wave)" opacity="0.55" />
+    <path d="M22 128 C18 112 28 102 22 88" fill="none" stroke="#2fc58a" stroke-width="5" stroke-linecap="round" opacity="0.8" />
+    <path d="M104 128 C110 114 98 104 106 90" fill="none" stroke="#2fc58a" stroke-width="5" stroke-linecap="round" opacity="0.8" />
+    <circle cx="64" cy="62" r="42" fill="url(#bub)" stroke="#d8fff6" stroke-opacity="0.85" stroke-width="3" />
+    <path d="M36 44 C40 34 50 27 60 25" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="4" stroke-linecap="round" />
+    <circle cx="45" cy="58" r="6.5" fill="#9dffe4" />
+    <rect x="57" y="51.5" width="26" height="13" rx="6.5" fill="#9dffe4" />
+    <circle cx="94" cy="58" r="0" fill="#9dffe4" />
+    <path d="M44 78 C54 86 74 86 84 78" fill="none" stroke="#ffe1a3" stroke-width="4" stroke-linecap="round" />
+    <circle cx="100" cy="30" r="7" fill="url(#bub)" stroke="#d8fff6" stroke-opacity="0.8" stroke-width="2" />
+    <circle cx="24" cy="26" r="4.5" fill="url(#bub)" stroke="#d8fff6" stroke-opacity="0.8" stroke-width="1.6" />
+    <circle cx="106" cy="52" r="3" fill="url(#bub)" stroke="#d8fff6" stroke-opacity="0.7" stroke-width="1.4" />
+  </g>
+</svg>

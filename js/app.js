@@ -387,7 +387,22 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+// A focused button would otherwise "click" itself on every space key-up.
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button && event.detail === 0 && event.pointerType !== "mouse") {
+    // keyboard-synthesised click (space/enter on a focused button): ignore
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
+document.addEventListener("pointerup", () => {
+  const active = document.activeElement;
+  if (active && active.tagName === "BUTTON") setTimeout(() => active.blur(), 0);
+});
+
 document.addEventListener("keyup", (event) => {
+  if (event.key === " ") event.preventDefault();
   if (event.key !== " " || !state.downAt) return;
   const held = performance.now() - state.downAt;
   state.downAt = 0;
@@ -424,7 +439,7 @@ voiceBtn.addEventListener("click", () => {
   state.voice = !state.voice;
   voiceBtn.setAttribute("aria-pressed", state.voice ? "true" : "false");
   try { localStorage.setItem("tidekey-voice", state.voice ? "1" : "0"); } catch (_) {}
-  if (state.voice) speak("Tidekey", "en");
+  if (!state.voice && window.speechSynthesis) speechSynthesis.cancel();
 });
 document.querySelector("#copy").addEventListener("click", copyMessage);
 document.querySelector("#clear").addEventListener("click", () => {
